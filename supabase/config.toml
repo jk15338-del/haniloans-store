@@ -1,0 +1,7 @@
+# Only needed if you deploy with the Supabase CLI. In the dashboard, turn OFF "Enforce JWT verification" for razorpay-webhook.
+[functions.razorpay-webhook]
+verify_jwt = false
+
+# Meta (WhatsApp) calls this one directly, so it cannot carry a Supabase login. Turn OFF "Enforce JWT verification" for it too.
+[functions.wa-webhook]
+verify_jwt = false
