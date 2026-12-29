@@ -9,6 +9,20 @@ B = load()
 BY = {b["n"]: b for b in B}
 PDF = "assets/books/HANI-Book01-Loan-Basics-Telugu.pdf"
 PDF_EN = "assets/books/HANI-Book01-Loan-Basics-English.pdf"
+# Paid books that are released. Until online payment (Razorpay) is live they are sold over WhatsApp:
+# the full PDF is NOT on this public site, only the cover and a few sample pages.
+REL = {
+    2: {"pages": 35, "chapters": 7,
+        "pv": [("p01", "Cover", "కవర్"), ("p04", "Contents", "విషయ సూచిక"), ("p10", "Score ranges", "స్కోర్ రేంజ్‌లు"),
+               ("p13", "What shapes your score", "స్కోర్ ఎలా తయారవుతుంది"), ("p18", "Reading the report", "రిపోర్ట్ ఎలా చదవాలి"), ("p30", "10 golden rules", "10 బంగారు సూత్రాలు")],
+        "ch": [("01", "CIBIL స్కోర్ అంటే ఏమిటి?", "What is a credit score"), ("02", "స్కోర్ రేంజ్ — మీ నంబర్ అర్థం", "Score ranges explained"),
+               ("03", "స్కోర్ ఎలా తయారవుతుంది?", "What shapes your score"), ("04", "క్రెడిట్ రిపోర్ట్ ఎలా చదవాలి", "Reading your credit report"),
+               ("05", "ఉచితంగా, సురక్షితంగా చెక్ చేయడం", "Check it free and safely"), ("06", "బ్యాంక్ మీ స్కోర్‌ని ఎలా చూస్తుంది", "How lenders use it"),
+               ("07", "మీ హక్కులు & అపోహలు", "Your rights and myths")],
+        "plus": ("Plus: 10 golden rules, a score tracker page, a Telugu–English glossary and official sources.",
+                 "అదనంగా: 10 బంగారు సూత్రాలు, స్కోర్ ట్రాకర్ పేజీ, తెలుగు–English పదకోశం, అధికారిక సోర్సెస్."),
+        "inc": ("Charts, examples, score tracker", "చార్ట్‌లు, ఉదాహరణలు, స్కోర్ ట్రాకర్")},
+}
 def mb(path): return f'{os.path.getsize(os.path.join(ROOT, path)) / 1048576:.1f} MB'
 
 def both(en, te, tag="span"):
@@ -27,6 +41,9 @@ CI = {
 def fname(b): return f'{b["slug"]}.html'
 
 def cov(b, eager=False):
+    if b["n"] in REL:
+        lz = "" if eager else ' loading="lazy"'
+        return f'<div class="cov img"><img src="assets/preview/book{b["nn"]}-cover.jpg" alt="Cover: {e(b["title"])}" width="600" height="849"{lz}></div>'
     if b["ready"]:
         lz = "" if eager else ' loading="lazy"'
         return (f'<div class="cov img"><img class="t" lang="te" src="assets/preview/book01-cover.jpg" alt="Cover (Telugu edition): {e(b["title"])}" width="600" height="849"{lz}>'
@@ -41,10 +58,11 @@ def status(b):
     return f'<span class="pill now">{both("Available", "అందుబాటులో ఉంది")}</span>' if b["ready"] else f'<span class="pill soon">{both("Coming soon", "త్వరలో")}</span>'
 
 LANGS = '<div class="langs">తెలుగు · English</div>'
+LANG_TE = '<div class="langs">తెలుగు</div>'
 def card(b):
     return (f'<a class="bk" href="{fname(b)}" data-id="{b["n"]}" data-cat="{b["cat"]}" data-aud="{" ".join(b["aud"])}" data-free="{1 if b["price"] == 0 else 0}" data-ready="{1 if b["ready"] else 0}" '
             f'data-q="{e((b["title"] + " " + b["en"] + " " + b["te"] + " " + b["cat_en"] + " " + b["cat_te"]).lower())}">'
-            f'{cov(b)}<b>{e(b["title"])}</b>{LANGS if b["ready"] else ""}<div class="meta"><span class="pr{" free" if b["price"] == 0 else ""}">{price_txt(b)}</span>{status(b)}</div></a>')
+            f'{cov(b)}<b>{e(b["title"])}</b>{(LANGS if b["n"] == 1 else LANG_TE) if b["ready"] else ""}<div class="meta"><span class="pr{" free" if b["price"] == 0 else ""}">{price_txt(b)}</span>{status(b)}</div></a>')
 
 def shell(fn, title_en, title_te, desc, body, script="", ld=None, h1=None, crumb=None, og_img="https://haniloans.in/og-image.jpg", robots="index,follow", extra_js=""):
     canon = SITE + ("" if fn == "index.html" else fn)
@@ -108,7 +126,7 @@ cat_body = f'''
 </div></section>
 <section class="wrap sec" id="books">
  <div class="shelf-head"><div><h2>{both("The HANI Guide Series", "HANI గైడ్ సిరీస్")}</h2>
- <p>{both(f"{len(B)} guides planned. {ready_n} is ready now and the rest come out one by one — open any book and tap “Notify me”.", f"{len(B)} గైడ్‌లు ప్లాన్ చేశాం. ఇప్పుడు {ready_n} సిద్ధంగా ఉంది, మిగతావి ఒక్కొక్కటిగా వస్తాయి — ఏ బుక్ అయినా ఓపెన్ చేసి “నాకు తెలియజేయండి” నొక్కండి.")}</p></div></div>
+ <p>{both(f"{len(B)} guides planned. {ready_n} {'is' if ready_n == 1 else 'are'} ready now and the rest come out one by one — open any book and tap “Notify me”.", f"{len(B)} గైడ్‌లు ప్లాన్ చేశాం. ఇప్పుడు {ready_n} సిద్ధంగా {'ఉంది' if ready_n == 1 else 'ఉన్నాయి'}, మిగతావి ఒక్కొక్కటిగా వస్తాయి — ఏ బుక్ అయినా ఓపెన్ చేసి “నాకు తెలియజేయండి” నొక్కండి.")}</p></div></div>
  <div class="filters">
   <div class="tabs" id="cats" role="group" aria-label="Categories">{chips}</div>
   <div class="ftools"><input class="search" id="q" type="search" placeholder="Search books" aria-label="Search books">
@@ -156,7 +174,32 @@ for b in B:
     url = SITE + fn
     aud_chips = "".join(f'<span>{both(en, te)}</span>' for en, te in zip(b["aud_en"], b["aud_te"]))
     share = "https://wa.me/?text=" + quote(f'{b["title"]} – HANI Guide Series (Telugu): {url}')
-    if b["ready"]:
+    if b["n"] in REL:
+        R = REL[b["n"]]
+        order = quote(f'Hi HANI Loans, I want to buy Book {b["nn"]} "{b["title"]}" (Telugu PDF, ₹{b["price"]}).\nName: \nTown: ')
+        buy = (f'<div class="gbtn"><a class="btn btn-gold" href="{WA}{order}" target="_blank" rel="noopener">{both(f"Buy on WhatsApp · ₹{b['price']}", f"WhatsApp లో కొనండి · ₹{b['price']}")}</a>'
+               f'<a class="btn btn-wa" href="{share}" target="_blank" rel="noopener">{both("Share on WhatsApp", "WhatsApp లో షేర్")}</a></div>'
+               f'<ol class="howbuy" style="font-size:14px;color:#33405A;margin:12px 0 0;padding-left:20px;line-height:1.6">'
+               f'<li>{both("Tap the button and send the WhatsApp message.", "పై బటన్ నొక్కి WhatsApp మెసేజ్ పంపండి.")}</li>'
+               f'<li>{both("We reply with UPI payment details.", "మేము UPI పేమెంట్ వివరాలు పంపుతాం.")}</li>'
+               f'<li>{both("Once the payment reaches us, we send the PDF to your WhatsApp.", "పేమెంట్ మాకు అందాక PDF ని మీ WhatsApp కి పంపుతాం.")}</li></ol>'
+               f'<p style="font-size:13.5px;color:#5B6576;margin:10px 0 0">{both("Pay only after chatting with our official number +91 83280 24726. See our <a href=\"https://haniloans.in/refund.html\">refund & delivery policy</a>.", "మా అధికారిక నంబర్ +91 83280 24726 తో మాట్లాడిన తర్వాతే పేమెంట్ చేయండి. మా <a href=\"https://haniloans.in/refund.html\">రీఫండ్ & డెలివరీ పాలసీ</a> చూడండి.")}</p>')
+        specs = [(("Language", "భాష"), ("Telugu", "తెలుగు")), (("Pages", "పేజీలు"), (f'{R["pages"]} · A4 PDF', f'{R["pages"]} · A4 PDF')),
+                 (("Chapters", "అధ్యాయాలు"), (str(R["chapters"]), str(R["chapters"]))), (("Includes", "ఇందులో"), R["inc"]),
+                 (("Updated", "అప్‌డేట్"), ("Dec 2026", "డిసెంబర్ 2026")), (("Useful for", "ఎవరికి"), (", ".join(b["aud_en"]), ", ".join(b["aud_te"])))]
+        bprice = (f'<div class="bprice"><span class="amt">₹{b["price"]}</span>'
+                  f'<span class="pnote">{both("One-time payment<br>PDF sent on WhatsApp", "ఒకేసారి చెల్లింపు<br>PDF WhatsApp లో వస్తుంది")}</span></div>')
+        extra = (f'<section class="wrap sec"><h2>{both("Look inside", "లోపల చూడండి")}</h2>'
+                 f'<div class="gal" tabindex="0" aria-label="Sample pages">' +
+                 "".join(f'<figure><img src="assets/preview/book{b["nn"]}-{p}.jpg" data-full="assets/preview/book{b["nn"]}-{p}-hd.jpg" alt="Sample page: {en}" width="827" height="1170" loading="lazy" tabindex="0" role="button"><figcaption>{both(en, te)}</figcaption></figure>' for p, en, te in R["pv"]) +
+                 f'</div><p style="color:#5B6576;font-size:14px;margin-top:8px">{both("Tap a page to open it full screen. The book is in Telugu.", "పేజీ మీద నొక్కితే ఫుల్ స్క్రీన్‌లో ఓపెన్ అవుతుంది. బుక్ తెలుగులో ఉంది.")}</p></section>'
+                 f'<section class="wrap sec"><h2>{both("What you will learn", "మీరు ఏం నేర్చుకుంటారు")}</h2><div class="chap">' +
+                 "".join(f'<div><b>{n}</b><span>{both(en, te)}</span></div>' for n, te, en in R["ch"]) +
+                 f'</div><p style="color:#5B6576;font-size:14px">{both(*R["plus"])}</p></section>')
+        rv_text = quote(f'Review – Book {b["nn"]}: {b["title"]}\nRating (1 to 5): \nWhat helped you most: \nYour name & town: ')
+        rev_action = (f'<p style="margin:0 0 6px">{both("Have you read this book? Your honest review helps other readers.", "ఈ బుక్ చదివారా? మీ నిజాయితీ రివ్యూ ఇతరులకు ఉపయోగపడుతుంది.")}</p>'
+                      f'<a class="btn btn-wa" href="{WA}{rv_text}" target="_blank" rel="noopener">{both("Send your review on WhatsApp", "WhatsApp లో రివ్యూ పంపండి")}</a>')
+    elif b["ready"]:
         buy = (f'<div class="gbtn"><a class="btn btn-gold" href="{PDF}" download>{both("Telugu PDF", "తెలుగు PDF")}<small class="sz">{mb(PDF)}</small></a>'
                f'<a class="btn btn-navy" href="{PDF_EN}" download>English PDF<small class="sz">{mb(PDF_EN)}</small></a></div>'
                f'<div class="gbtn" style="margin-top:10px"><a class="btn btn-wa" href="{share}" target="_blank" rel="noopener">{both("Share on WhatsApp", "WhatsApp లో షేర్")}</a></div>'
@@ -218,14 +261,17 @@ for b in B:
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" href="https://haniloans.in/#eligibility">{both("Check eligibility", "అర్హత చెక్ చేయండి")}</a><a class="btn btn-out" style="color:#fff;border-color:#fff" href="https://tools.haniloans.in/">{both("Free loan tools", "ఉచిత లోన్ టూల్స్")}</a></div></div></section>'''
     ld = {"@context": "https://schema.org", "@type": "Book", "name": b["title"], "url": url, "inLanguage": (["te", "en"] if b["ready"] else "te"), "bookFormat": "https://schema.org/EBook",
           "description": b["en"], "author": ORG, "publisher": ORG, "isPartOf": {"@type": "BookSeries", "name": "HANI Guide Series"}, "position": b["n"]}
-    if b["ready"]:
+    if b["n"] in REL:
+        ld.update({"inLanguage": "te", "numberOfPages": REL[b["n"]]["pages"], "image": SITE + f'assets/preview/book{b["nn"]}-cover.jpg',
+                   "offers": {"@type": "Offer", "price": str(b["price"]), "priceCurrency": "INR", "availability": "https://schema.org/InStock", "url": url}})
+    elif b["ready"]:
         ld.update({"numberOfPages": 45, "image": SITE + "assets/preview/book01-cover.jpg",
                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR", "availability": "https://schema.org/InStock", "url": url}})
     crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "All books", "item": SITE}, {"@type": "ListItem", "position": 2, "name": b["title"], "item": url}]}
-    desc = f'{b["en"]} Telugu e-book from the HANI Guide Series (Book {b["nn"]}).' + (" Free download in Telugu and English." if b["ready"] else "")
+    desc = f'{b["en"]} Telugu e-book from the HANI Guide Series (Book {b["nn"]}).' + (" Free download in Telugu and English." if b["n"] == 1 else (f" Telugu PDF, ₹{b['price']}." if b["n"] in REL else ""))
     shell(fn, f'{b["title"]} – Telugu E-book (Book {b["nn"]}) | HANI Loans', f'{b["title"]} – తెలుగు ఈ-బుక్ (బుక్ {b["nn"]}) | HANI Loans', desc, body,
-          ld=[ld, crumb_ld], og_img=(SITE + "assets/preview/book01-cover.jpg" if b["ready"] else "https://haniloans.in/og-image.jpg"))
+          ld=[ld, crumb_ld], og_img=(SITE + f'assets/preview/book{b["nn"]}-cover.jpg' if b["ready"] else "https://haniloans.in/og-image.jpg"))
 
 # ============================ ACCOUNT / LIBRARY / ADMIN ============================
 json.dump([{"n": b["n"], "nn": b["nn"], "title": b["title"], "slug": b["slug"], "col": b["col"], "cat_te": b["cat_te"], "ready": b["ready"],

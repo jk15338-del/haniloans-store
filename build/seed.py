@@ -2,8 +2,8 @@ from data import load
 rows=[]
 for b in load():
     t=b["title"].replace("'","''")
-    fp = "'book-01-loan-basics.pdf'" if b["ready"] else "null"
-    pg = "45" if b["ready"] else "null"
+    FILES = {1: ("'book-01-loan-basics.pdf'", "45"), 2: ("'book-02-cibil-score.pdf'", "35")}
+    fp, pg = FILES.get(b["n"], ("null", "null")) if b["ready"] else ("null", "null")
     rel = "true" if b["ready"] else "false"
     rows.append(f"({b['n']}, '{b['slug']}', '{t}', {b['price']}, {rel}, {fp}, {pg})")
 sql = ("-- Book list (run after schema.sql). Prices are the planned prices; change them later in admin.html.\n"

@@ -273,7 +273,7 @@
       $('so').onclick = function (e) { e.preventDefault(); A.signOut(); };
       var cards = lib.map(function (l) {
         var b = META[l.book_id] || { n: l.book_id, nn: l.book_id, title: 'Book ' + l.book_id, slug: '', col: '#0B2A5B', cat_te: '' };
-        var cov = b.ready ? '<div class="cov img"><img src="assets/preview/book01-cover.jpg" alt=""></div>' : '<div class="cov" style="--c:' + b.col + '"><span class="ser">HANI GUIDE SERIES</span><span class="no">' + b.nn + '</span><span class="ti">' + esc(b.title) + '</span><span class="ca">' + esc(b.cat_te) + '</span></div>';
+        var cov = b.ready ? '<div class="cov img"><img src="assets/preview/book' + b.nn + '-cover.jpg" alt=""></div>' : '<div class="cov" style="--c:' + b.col + '"><span class="ser">HANI GUIDE SERIES</span><span class="no">' + b.nn + '</span><span class="ti">' + esc(b.title) + '</span><span class="ca">' + esc(b.cat_te) + '</span></div>';
         var fresh = String(l.book_id) === qs.get('new') ? '<span class="pill now">' + both('New', 'కొత్తది') + '</span>' : '';
         return '<div class="libc" data-book="' + l.book_id + '">' + cov + '<div><b>' + esc(b.title) + '</b> ' + fresh + '<div style="font-size:13px;color:#5B6576">' + both('Added', 'చేరింది') + ' ' + new Date(l.created_at).toLocaleDateString('en-IN') + ' · ' + (l.source === 'purchase' ? both('Purchased', 'కొన్నది') : both('Free', 'ఉచితం')) + '</div>' +
           '<div class="gbtn">' + dlButtons(b, l.book_id, HASEN[l.book_id]) + '<a class="btn btn-out" href="' + esc(b.slug) + '.html#reviews">' + both('Write a review', 'రివ్యూ రాయండి') + '</a></div><div class="dlmsg"></div></div></div>';

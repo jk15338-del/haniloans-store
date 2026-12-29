@@ -1,7 +1,7 @@
 -- Book list (run after schema.sql). Prices are the planned prices; change them later in admin.html.
 insert into public.books (id, slug, title, price_inr, is_released, file_path, pages) values
 (1, 'loan-basics-for-beginners', 'Loan Basics for Beginners', 0, true, 'book-01-loan-basics.pdf', 45),
-(2, 'cibil-score-complete-guide', 'CIBIL Score Complete Guide', 79, false, null, null),
+(2, 'cibil-score-complete-guide', 'CIBIL Score Complete Guide', 79, true, 'book-02-cibil-score.pdf', 35),
 (3, 'how-to-improve-your-cibil-score', 'How to Improve Your CIBIL Score', 99, false, null, null),
 (4, 'cibil-report-errors-and-dispute-guide', 'CIBIL Report Errors & Dispute Guide', 99, false, null, null),
 (5, 'loan-rejection-reasons-and-fixes', 'Loan Rejection: Reasons & Fixes', 79, false, null, null),

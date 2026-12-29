@@ -135,6 +135,6 @@ def load():
             "cat": c[0], "cat_en": c[1], "cat_te": c[2], "col": c[3],
             "aud": [a[0] for a in auds], "aud_en": [a[1] for a in auds], "aud_te": [a[2] for a in auds],
             "te": r["క్లుప్త వివరణ"], "en": EN[n], "price": int(r["సూచించిన ధర (₹)"]),
-            "ready": n == 1,
+            "ready": n in (1, 2),
         })
     return out
